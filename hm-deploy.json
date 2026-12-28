@@ -1,0 +1,17 @@
+{
+  "contract": "1.4",
+  "name": "hmnews",
+  "port": 8000,
+  "health": "/healthz",
+  "env": {"HMNEWS_DATA": "/data"},
+  "volumes": [{"name": "data", "mount": "/data"}],
+  "readonly_root": true,
+  "tmpfs": [{"mount": "/tmp", "size_mb": 64}],
+  "limits": {"memory": "512Mi", "cpu": "1000m"},
+  "run_as": 10153,
+  "probe": {"exec": ["python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000{base}/healthz', timeout=5).status == 200 else 1)"],
+            "initial_delay": 10, "period": 30, "timeout": 10, "failures": 3},
+  "sidecars": [{"name": "worker", "command": ["python", "-m", "hmnews.worker"],
+                "probe": {"exec": ["python", "-m", "hmnews.worker", "--alive"],
+                          "initial_delay": 60, "period": 60, "timeout": 10, "failures": 3}}]
+}

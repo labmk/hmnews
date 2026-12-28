@@ -1,0 +1,130 @@
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    container:
+      image: docker.io/library/python:3.13-slim
+    steps:
+      - name: check out this commit
+        uses: actions/checkout@v4
+      - name: install dependencies
+        run: pip install -q --no-input --root-user-action=ignore -r requirements.txt -r requirements-dev.txt
+
+      - name: the suite
+        run: python3 -m pytest -q
+
+      - name: the deploy label (contract 1.4 §9), before any build
+        run: |
+          python3 vendor/hmkit/tools/deploy-check hm-deploy.json
+          python3 vendor/hmkit/tools/locale-check hmnews
+
+      - name: the gates, live (contract-check, mount-check), at / and mounted
+        # HMNews runs only under HMC (contract 2.0 §4 App state) and refuses to start
+        # without it, so the app runs against the vendored mock-hmc: its MOCK ONLY app key, its signing
+        # keys and its audience. The gates' tokens are minted with the mock's published key, `apps` claim
+        # and all: a person "ci" with hmnews at admin, and the governor (sub "hmc").
+        run: |
+          set -eu
+          python3 vendor/hmkit/tools/mock-hmc --port 8796 --test-control &
+          MOCK_PID=$!
+          export HMNEWS_HMC_URL=http://127.0.0.1:8796
+          export HMNEWS_HMC_APP_KEY="hma_$(printf 'm%.0s' $(seq 43))"
+          export HMNEWS_HMC_AUD=http://127.0.0.1:8796
+          export HMNEWS_HMC_JWKS="$(python3 - <<'PY'
+          import time, urllib.request
+          for _ in range(30):
+              try:
+                  print(urllib.request.urlopen("http://127.0.0.1:8796/_hmc/api/keys", timeout=1).read().decode()); break
+              except Exception:
+                  time.sleep(1)
+          else:
+              raise SystemExit("mock-hmc never came up")
+          PY
+          )"
+          python3 tests/serve.py /tmp/d1 "" 8391 &
+          ROOT_PID=$!
+          HMNEWS_BASE_PATH=/hmnews python3 tests/serve.py /tmp/d2 /hmnews 8392 &
+          MOUNTED_PID=$!
+          # A second install of the same image (contract 2.23 §2 rule 8): it names itself hmnews2.
+          HMNEWS_BASE_PATH=/hmnews2 python3 tests/serve.py /tmp/d3 /hmnews2 8393 &
+          SECOND_PID=$!
+          python3 - <<'PY'
+          import time, urllib.request
+          for u in ("http://127.0.0.1:8391/healthz", "http://127.0.0.1:8392/hmnews/healthz",
+                    "http://127.0.0.1:8393/hmnews2/healthz"):
+              for _ in range(40):
+                  try:
+                      urllib.request.urlopen(u, timeout=2); break
+                  except Exception:
+                      time.sleep(0.5)
+              else:
+                  raise SystemExit("not up: " + u)
+          PY
+          mint() { python3 - "$@" <<'PY'
+          import sys
+          sys.path.insert(0, "vendor/hmkit/tools")
+          import hmtoken
+          seed = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")  # MOCK ONLY
+          sub, app = sys.argv[1], sys.argv[2]
+          print(hmtoken.issue(seed, "mock-1", "hmc", "http://127.0.0.1:8796", sub,
+                              apps={app: "admin"} if sub != "hmc" else None))
+          PY
+          }
+          TOK=$(mint ci hmnews)
+          TOK2=$(mint ci hmnews2)
+          GOV=$(mint hmc -)
+          python3 vendor/hmkit/tools/contract-check http://127.0.0.1:8391/ --base / --token "$TOK" --gov-token "$GOV"
+          python3 vendor/hmkit/tools/contract-check http://127.0.0.1:8392/hmnews/ --base /hmnews --token "$TOK" --gov-token "$GOV"
+          python3 vendor/hmkit/tools/contract-check http://127.0.0.1:8393/hmnews2/ --base /hmnews2 --token "$TOK2" --gov-token "$GOV"
+          python3 vendor/hmkit/tools/mount-check http://127.0.0.1:8391/ --base / --page feeds --cookie "hm_access=$TOK"
+          python3 vendor/hmkit/tools/mount-check http://127.0.0.1:8392/hmnews/ --base /hmnews --page feeds --cookie "hm_access=$TOK"
+          python3 vendor/hmkit/tools/mount-check http://127.0.0.1:8393/hmnews2/ --base /hmnews2 --page feeds --cookie "hm_access=$TOK2"
+          kill "$ROOT_PID" "$MOUNTED_PID" "$SECOND_PID" "$MOCK_PID" 2>/dev/null || true
+
+
+  publish:
+    # On main after the suite. A published tag is never overwritten: the same tag from another
+    # commit is a VERSION used twice and fails here.
+    needs: tests
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/labmk/hmnews
+    steps:
+      - name: check out this commit
+        uses: actions/checkout@v4
+      - name: build and push
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          ver=$(cat VERSION)
+          tag=v$(printf %s "$ver" | tr -d .)
+          printf %s "$TOKEN" | buildah login -u "$GITHUB_ACTOR" --password-stdin ghcr.io
+          printf %s "$TOKEN" | skopeo login -u "$GITHUB_ACTOR" --password-stdin ghcr.io
+          if rev=$(skopeo inspect --format '{{ index .Labels "org.opencontainers.image.revision" }}' "docker://$IMAGE:$tag" 2>/dev/null); then
+            if [ "$rev" = "$GITHUB_SHA" ]; then echo "$IMAGE:$tag is already published from this commit"; exit 0; fi
+            echo "$IMAGE:$tag is already published from $rev: move VERSION" >&2
+            exit 1
+          fi
+          buildah build --layers=false \
+            --label org.opencontainers.image.version="$ver" \
+            --label org.opencontainers.image.revision="$GITHUB_SHA" \
+            --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" \
+            --label "hm.deploy=$(python3 -c 'import json; print(json.dumps(json.load(open("hm-deploy.json")), separators=(",", ":")))')" \
+            --label "hm.changes=$(python3 vendor/hmkit/tools/changes-label)" \
+            -t "$IMAGE:$tag" .
+          buildah push "$IMAGE:$tag"

@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""changes-label [CHANGELOG.md] [--max N]
+
+The hm.changes label of contract 1.40 (spec.md §9b): the app's newest changelog entries, which
+HMC shows as what an update brings (current, new, what's new, breaking
+changes, instead of "major 6 to 9: read its release notes").
+
+Reads `## <headline> (<x.yy.z>)` headings, newest first as hmkit's changelogs are written, and a
+line in the entry starting `Breaking:`. Prints one line of JSON for the build:
+  podman build --label "hm.changes=$(python3 vendor/hmkit/tools/changes-label)" .
+
+  [{"version": "0.07.0", "title": "Albums out", "breaking": "..."}, ...]
+
+At most --max entries (default 20) and 8 KiB: HMC shows the entries above the running version,
+so an install more than 20 releases behind is told only the newest 20. Exit 1 when no heading
+carries a version: a label that says nothing would read as "nothing changed".
+"""
+import json, re, sys
+from pathlib import Path
+
+HEAD = re.compile(r"^##\s+(.+?)\s+\((\d+\.\d{2}\.\d+)\)\s*$")
+LIMIT = 8192
+
+
+def entries(text: str, most: int = 20) -> list[dict]:
+    out, cur = [], None
+    for line in text.splitlines():
+        m = HEAD.match(line)
+        if m:
+            cur = {"version": m.group(2), "title": m.group(1).strip()}
+            out.append(cur)
+            continue
+        if line.startswith("## "):
+            cur = None          # an unversioned heading ends the entry before it
+        elif cur is not None and line.startswith("Breaking:") and "breaking" not in cur:
+            cur["breaking"] = line.removeprefix("Breaking:").strip()
+    out = out[:most]
+    while out and len(json.dumps(out, separators=(",", ":"), ensure_ascii=False).encode()) > LIMIT:
+        out.pop()
+    return out
+
+
+def main(argv: list[str]) -> int:
+    most, path = 20, "CHANGELOG.md"
+    args = list(argv)
+    if "--max" in args:
+        i = args.index("--max")
+        most = int(args[i + 1])
+        del args[i:i + 2]
+    if args:
+        path = args[0]
+    got = entries(Path(path).read_text(), most)
+    if not got:
+        print(f"{path}: no '## <headline> (x.yy.z)' heading", file=sys.stderr)
+        return 1
+    print(json.dumps(got, separators=(",", ":"), ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

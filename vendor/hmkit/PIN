@@ -1,0 +1,13 @@
+hmkit 7.44.0 @ c5b65b0 (contract 2.30 vendored; HMNews declares 2.30, is instance-clean (hmnews/mount.py, spec.md §2 rule 8), sends every AI call through HMC's gateway, its embeddings included, routes topics to apps, spec.md §11 The news carrier, and reads household birth dates; spec.md sha256 4f0e4bf7d21cb380f0056bf7f64cfb0e248ea3446872c4294e7e9808367ca9dc)
+
+Pinned, not fetched: hmkit is private and a CI job token reads only this repo.
+Re-copy on purpose, never edit here: contract/*.schema.json, contract/vectors.json,
+contract/spec.md, tools/hmtoken.py, tools/hmcontract.py, tools/contract-check,
+tools/mount-check, tools/deploy-check, tools/changes-label, tools/locale-check,
+tools/version-check and tools/mock-hmc, all from the commit above.
+hmnews/hmstate.py is copied from tools/hmstate.py at the same pin.
+hmnews/hmai.py is copied from tools/hmai.py at the same pin. Re-copy on purpose, never edit.
+hm-bar.js, hm-bar.css, bars.js, bars.css and icons.json in hmnews/static/, and hmnews/bars.py, are copied from hmkit ui/, tokens.css and
+primitives.css from hmkit design/ (hmkit 7.54.1; design-check tracks them).
+mock-hmc supplies App state for the CI gate; its keys and app key are MOCK ONLY.
+hmnews/hmai.py is newer than the rest: tools/hmai.py of hmkit 7.46.1 @ 8b57a69 (contract 2.31, it waits when HMC is busy).

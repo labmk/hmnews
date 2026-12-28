@@ -1,0 +1,117 @@
+/* HMNews' own layout on top of the vendored tokens.css and primitives.css (buttons, fields,
+   chips, busy). Colours come only from tokens. */
+*, *::before, *::after { box-sizing: border-box; }
+.btn .ico { flex: none; }
+/* Share on a topic: shown by app.js, which knows what the browser and HMC can do */
+.share { position: relative; flex: none; }
+.share > summary { list-style: none; cursor: pointer; gap: var(--space-2); }
+.share > summary::-webkit-details-marker { display: none; }
+.share[hidden] { display: none; }
+.sharemenu { position: absolute; right: 0; top: calc(100% + var(--space-1)); z-index: 12; min-width: 14rem;
+  max-width: calc(100vw - 2 * var(--space-3)); background: var(--bg-raised); border: 1px solid var(--border-strong);
+  border-radius: var(--radius); box-shadow: var(--shadow-2); padding: var(--space-1); display: flex; flex-direction: column; }
+.sharemenu .hint { margin: 0; padding: 0 var(--space-3); }
+.sharemenu button { display: flex; align-items: center; width: 100%; min-height: var(--control-h); padding: 0 var(--space-3);
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.sharemenu button:hover { background: var(--bg-hover); }
+.sharemenu button:disabled { color: var(--text-faint); cursor: default; }
+.sharemenu [hidden] { display: none; }
+h2.title { font-size: var(--text-lg); margin: 0 0 var(--space-2); overflow-wrap: anywhere; }
+h2.group { margin: var(--space-4) 0 var(--space-1); font-size: var(--text-sm); color: var(--text-muted); font-weight: 600; }
+main > section:first-child > h2.group { margin-top: 0; }
+.help { padding-inline-start: var(--space-4); }
+.help li { margin: var(--space-1) 0; }
+.ico { display: block; flex: none; }
+body { padding: 0; }
+main { max-width: 720px; margin: 0 auto; padding: var(--space-4) max(var(--space-4), var(--safe-r)) var(--space-5) max(var(--space-4), var(--safe-l)); }
+h2 { font-size: var(--text-md); }
+.notice { padding: var(--space-3); border-left: 4px solid var(--accent); background: var(--bg-raised);
+  border-radius: var(--radius-sm); margin: 0 0 var(--space-4); }
+/* lists: the whole row is the link */
+.list { list-style: none; padding: 0; margin: 0; }
+.list li { border-bottom: 1px solid var(--border); }
+.row-link { display: flex; gap: var(--space-3); align-items: center; min-height: 56px; padding: var(--space-3) 0;
+  color: var(--text); text-decoration: none; }
+.row-link strong, .row-link small { display: block; overflow-wrap: anywhere; }
+.row-link small { color: var(--text-muted); font-size: var(--text-sm); }
+.row-link .warn { color: var(--danger); }
+.row-link .grow { flex: 1; min-width: 0; }
+a.row-link:hover strong { text-decoration: underline; }
+.nothing { text-align: center; padding: 12vh var(--space-4) 0; }
+.nothing p { margin: 0 0 var(--space-1); }
+.nothing strong { font-size: var(--text-md); color: var(--text); }
+.nothing + .hint { margin-top: var(--space-5); text-align: center; }
+.row-link .chip { flex: none; }
+.state-running, .state-confirmed { --tone: var(--accent); }
+.meta, .hint { color: var(--text-muted); font-size: var(--text-sm); }
+.hint { margin: var(--space-1) 0 0; }
+.empty { color: var(--text-muted); }
+.error { color: var(--danger); font-weight: 600; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-4); margin: 0; }
+.facts dt { color: var(--text-muted); }
+.facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.facts progress { inline-size: 100%; accent-color: var(--accent); }
+.actions { display: flex; gap: var(--space-2); margin-top: var(--space-5); flex-wrap: wrap; align-items: center; }
+.actions form { margin: 0; }
+dialog.confirm { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-raised);
+  color: var(--text); padding: var(--space-4); max-width: 30rem; width: calc(100% - 2 * var(--space-4)); }
+dialog.confirm::backdrop { background: rgba(0, 0, 0, .45); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Now: one story per entry, its sources under the headline */
+.story { padding: var(--space-3) 0; border-bottom: 1px solid var(--border); }
+.story h2 { margin: 0 0 var(--space-1); font-size: var(--text-md); overflow-wrap: anywhere; }
+.story h2 a { color: var(--text); text-decoration: none; }
+.story h2 a:hover { text-decoration: underline; }
+.sources { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding: 0; margin: 0;
+  font-size: var(--text-sm); color: var(--text-muted); }
+.sources a { color: inherit; }
+/* A row's way to the Topic page: a word in the meta line, a full control to the finger */
+.topic-link { color: inherit; display: inline-block; padding-block: 13px; margin-block: -13px; }
+.scope { margin: 0 0 var(--space-2); }
+/* Feeds: a table that scrolls inside itself on a phone, never the page */
+.scroll { overflow-x: auto; }
+table.feeds { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+table.feeds th, table.feeds td { text-align: start; padding: var(--space-2); border-bottom: 1px solid var(--border); vertical-align: top; }
+table.feeds td.num { white-space: nowrap; }
+table.feeds td.num, table.feeds th.num { text-align: end; font-variant-numeric: tabular-nums; }
+table.feeds a { overflow-wrap: anywhere; }
+.inline { display: flex; gap: var(--space-2); align-items: flex-end; flex-wrap: wrap; margin: 0; }
+.inline .field { margin: 0; }
+.grow { flex: 1; min-width: 12rem; }
+section + section { margin-top: var(--space-5); }
+/* Topics: chips in the meta line; burning in the danger tone (one outlet alone never burns) */
+.meta .chip { margin-inline-end: var(--space-1); }
+.chip.burn { --tone: var(--danger); }
+.list li.story form { margin-top: var(--space-2); }
+/* Digests: the summary in body text, the machine-written mark always beside it */
+.digest { margin: var(--space-2) 0; }
+section.digest { margin: var(--space-4) 0; padding: var(--space-3); background: var(--bg-raised);
+  border-radius: var(--radius-sm); border-left: 4px solid var(--accent); }
+.machine { color: var(--text-muted); font-size: var(--text-sm); }
+.facts-list { padding-inline-start: var(--space-4); }
+.facts-list li { margin: var(--space-1) 0; }
+.facts-list a { font-size: var(--text-sm); color: var(--text-muted); }
+/* Rules (phase 0.05): two fieldsets of one form, checkboxes as full-width rows of 44px */
+fieldset { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-3);
+  margin: var(--space-3) 0; min-width: 0; }
+legend { padding: 0 var(--space-1); font-weight: 600; }
+.check { display: flex; gap: var(--space-2); align-items: baseline; min-height: var(--control-h);
+  padding: var(--space-1) 0; flex-wrap: wrap; }
+.alerts { border-left: 4px solid var(--danger); padding-left: var(--space-3); margin-bottom: var(--space-4); }
+.alerts h2 { margin: 0; }
+/* Dashboard (phase 0.06): a burning topic's 48-hour heat line, drawn by the server */
+.spark { display: block; color: var(--danger); margin-top: var(--space-1); max-inline-size: 100%; }
+
+form[data-try] details { margin-block-end: var(--space-4); }
+#tried { margin-top: var(--space-4); }
+.help { overflow-wrap: anywhere; }
+
+/* A wide window: a topic opens beside the list (app.js), which keeps its place. */
+.pane { display: none; }
+@media (min-width: 1000px) {
+  body.beside main { max-width: 1240px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-5); align-items: start; }
+  body.beside .pane { display: block; position: sticky; top: calc(var(--toph, 57px) + var(--space-4)); max-height: calc(100vh - var(--toph, 57px) - 2 * var(--space-4));
+    overflow-y: auto; border-inline-start: 1px solid var(--border); padding-inline-start: var(--space-5); }
+  .pane .close { float: right; }
+  .story.open { background: var(--bg-active); box-shadow: 0 0 0 8px var(--bg-active); border-radius: 1px; }
+}
