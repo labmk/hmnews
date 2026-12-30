@@ -1,5 +1,9 @@
 # Changes
 
+## Documentation (0.18.6)
+
+- Compare sources, follow topics and diagnose feed imports in the reading guide.
+
 ## What others can do (0.18.5)
 
 - `CONTRIBUTING.md` says what anyone can do with the project and how a change gets in.
