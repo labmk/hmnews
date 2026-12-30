@@ -1,5 +1,9 @@
 # Changes
 
+## Documentation (0.18.7)
+
+- Explain how stories become topics and move feed, read state and client route details to the developer guide.
+
 ## Documentation (0.18.6)
 
 - Compare sources, follow topics and diagnose feed imports in the reading guide.
