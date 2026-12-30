@@ -2,17 +2,11 @@
 
 ## Context
 
-- **HMC** installs and runs it, issues the sign-in token, holds its settings and model choices,
-  shows its badge, scrapes its metrics. Managed only: no local accounts, no settings table.
-- **News sites** are read over the internet: feeds, pages, `robots.txt`.
-- **Models** (HMC's model purposes) group and summarise. Grouping is local only (Ollama); a summary takes any
-  model HMC gives, and a hosted one receives up to five excerpts of 500 characters per topic. Summaries (`text.extract`) and
-  grouping (`embed.text`) are both asked of HMC's AI gateway, which picks the model, climbs its ladder and
-  meters the call; the app holds no provider endpoint or key. A story's vector is named on the meter by the
-  hash of its text.
-- **RSS readers and Home Assistant** read its feeds on the LAN.
-- **The phone app** draws Now, Topic, a topic's sources and Rules from its `views`, and carries the
-  last 30 days of them with `sync`.
+HMC installs the service, signs people in, supplies settings and model access, and reads
+the badge and metrics. The worker polls public news feeds and pages. Browsers and phones
+use the same topics, and RSS readers and Home Assistant can read output on the LAN.
+HMC holds provider keys. HMNews uses local embeddings to group articles and can send
+bounded excerpts to a hosted model to summarise a topic.
 
 ## Building blocks
 
@@ -84,7 +78,7 @@ heat = Σ over distinct sources s:  weight(s) × 0.5 ^ (age_of_first_article_fro
 ```
 
 A topic burns at `heat ≥ burn_heat` and at least 3 distinct sources.
-For: one outlet can never set off an alert.
+The distinct-source requirement prevents an alert based on a single outlet.
 
 ### Rules
 
@@ -103,7 +97,7 @@ household (`owner` empty, admins write it).
 - A topic is listed once, at its newest matching article and under that article's title. The topic itself
   keeps its title everywhere else.
 - A page works a thread out at each read from one read of its window. Only the carried copy's membership is
-  stored (`thread_topics`, *The carried copy*).
+  stored (`thread_topics`, [the carried copy](#the-carried-copy)).
 - Now, rules and alerts do not read threads. A topic a rule of the person mutes is in none.
 - `tab_seen` holds when a person last opened each tab (0 is Now). The bare address redirects to the last
   one; a tab counts topics with an article since then that the person has not opened.
@@ -144,59 +138,14 @@ only after someone makes the rule Live there; HMC reports each rule's state back
 
 ## Outputs
 
-- Pages: Now, Threads, Search, Topic, Feeds (admin), Rules, Dashboard, About.
-- A headline leads to `topics/<id>/open`: the topic is marked read and the browser goes to the article, the one a
-  thread names (`?article=`) or the topic's first source. Only a web address stored for that topic is followed.
-  For: a route that sends people to any address given is a phishing tool.
-- Search (`search?q=`, `thread=`): every folded word in a topic's headline, digest, article titles or feed names
-  together; three letters or more match inside a word. Read at each question, no index kept.
-- RSS 2.0: `feeds/digest.xml`, `feeds/rule/<id>.xml`, `feeds/thread/<id>.xml`; an item is one topic, guid stable per digest
-  version, never article text. A thread's item has its matching article's title and link, guid stable per topic.
-- `feeds/dash.json` for Home Assistant: `{items: [{section, headline, url}], text, updated}`.
-- Feeds on the LAN only: `feeds/` answers without sign-in only when no address the request carries
-  (peer and every `X-Forwarded-For` entry) is global, else 404.
-  For: an RSS reader cannot send a token, and the WAN path bypasses the proxy.
-- Badge (`api/hm/badge`), `metrics` (private callers only), `views` entities `topic`, `article`, `rule` and `thread`.
-- **Every list is newest first and bounded.** A client shows 30 days (`list.window`) and reads on by
-  More; Now shows a page with a More link that works without JavaScript. The cursor is the last
-  entry's time and id. Now puts the open burning topics above the rest, on its first page.
-  For: an unbounded list grows with the archive and slows every opening of the app.
-- `article` (`api/hm/articles`) is every grouped article the person has not muted, by the time it was
-  published; `?topic=<id>` is its ref filter and lists that topic's, muted or not. An unknown topic is
-  404, a malformed cursor 400. Title (the link when untitled), publisher, time and link only; the
-  topic's own `source` stays for older clients.
-- `topic` lists take `?thread=<id>`, a filter whose choices are `api/hm/threads`; an item keeps the topic's own
-  title. An unknown thread is 404. Each choice and Now carry `unread`, the number its tab shows; `POST
-  api/hm/threads/seen` (`?thread=<id>`, none for Now) is a look at that tab. `?q=` searches the thread, or all news.
-- A topic's `read` is the person's own: true once they opened it or its article, false again when an article
-  joins. `POST api/hm/items/topic/<id>` (the action `read`) sets it.
-- `api/hm/search` answers HMC's search with topics; `api/hm/resolve` names an item and its page, an article's
-  being its publisher's through the route above.
-- `thread` (`api/hm/items/thread`) is the person's threads and the household's, in the tabs' order
-  (`order`), with new, edit and delete; `page` is the thread's web page.
-- `rule` (`api/hm/rules`) is the person's rules and the household's, with new, edit and delete.
-- A thread's and a rule's write takes `feed_ids` beside the form: feeds by number, as `api/hm/follow` lists them, `[]`
-  for every feed. A write that does not name them keeps them. It is not a form key, because no input type of the
-  contract picks among things that are no items.
-- Routing, governor's token only (contract 2.6): `api/hm/events` (one `added` event per carried
-  digest, `via: bot`, with its `kind`; every event kept, the cursor is the last id), `api/hm/file`
-  (the carried bytes, `X-HM-Sha256`), `api/hm/classify`, `api/hm/kinds` (GET the kinds with
-  suggestion and link, `?kind=` pages the carried digests of a kind; POST takes HMC's rule states).
-  Entities: `topic`, and `digest` (`hm://hmnews/digest/<id>`, one per digest version).
-- `api/menu` (governor's token only) links to Threads. HMC draws an app's menu for admins.
-- `topics/<id>/news.json`: the topic's newest `hm-news/1` file, for a signed-in person; the Topic page's
-  Share menu sends it to an hm app through HMC.
+The web app and phone clients read the same topics, articles and threads. Opening a
+topic or a source marks it read for that person. A new article can make it unread again.
+Lists are bounded and paginated, with the newest articles first. RSS and the Home
+Assistant feed expose digests and links on the LAN. Source links are restricted to
+the stored addresses for that topic.
 
-### Follow on the phone
-
-`follow.py`; the routes are in `sync.py`. They answer a signed-in person and are no part of the views.
-
-- `GET api/hm/follow`: every thread and rule the person sees, each with `feed_ids` and `editable`; the feeds to
-  choose from; the days a thread can look back; `admin`. A feed's `trouble` is told to admins only.
-- `POST api/hm/follow/try/thread` and `/rule`: what the form as typed would match, the first ten by title. Nothing is
-  kept. A rule's new sentence is embedded once per text; while the model does not answer the result is `waiting`,
-  not an empty match.
-- `GET api/hm/follow/from/<topic>`: the thread form and the mute form filled in from a topic, as the web page's.
+See [feed and client interfaces](development.md#feed-and-client-interfaces) for RSS,
+paging, read marks, rule forms and routing endpoints.
 
 ## The carried copy
 
@@ -231,7 +180,7 @@ without a connection (`carried.py`).
 
 `hm-deploy.json`: one pod, web container and `worker` sidecar of the same image, read-only root,
 `/tmp` tmpfs, uid 10153, port 8000, base path `/<name>` (`/hmnews` unless HMC installs it under another).
-For: a hung site or a slow model never stalls a page.
+The separate worker keeps a slow site or model off the request path.
 
 ## Interfaces
 
@@ -244,4 +193,4 @@ manages feeds and household rules, `user` reads and keeps own rules); `ai.purpos
 - No paywall bypass, no credentials or cookies for sites, `robots.txt` honoured.
 - No republication: outputs carry the digest and links, never article text.
 - Every redirect hop is resolved and refused unless all its addresses are global.
-  For: a feed must not point the worker at the LAN.
+  This keeps the feed worker outside the LAN.
