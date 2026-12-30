@@ -82,7 +82,7 @@ connection. **Follow** in the phone app makes, changes and removes threads and r
 ## Send topics to other apps
 
 A summarised topic has a kind: a release, an event, a regulation, a deal or other. On **Follow**,
-under **Send to apps**, an admin links a kind to the app it belongs in (events to HMBI, regulations
+under **Send to apps**, an admin links a kind to the app it belongs in (events to HMbi, regulations
 to HMFin, deals to HMTrip are suggested). The link starts nothing by itself: HMC copies new topics
 of that kind only after someone makes the rule Live there. Next to each link stands its state:
 Trying, Live, Stopped, or Waiting for HMC. Members see the links and cannot change them.
