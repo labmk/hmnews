@@ -1,44 +1,26 @@
 # HMNews
 
-HMNews is a news reader that summarises. It opens every article of the subscribed feeds in full,
-groups the articles into topics across sources, and writes one short summary per topic with the model
-of your choice.
+**Compare how different publications cover the same story.**
 
-It is for a household that runs HMC. Sign-in, settings and the models come from HMC. The news text
-stays in the house, except short excerpts for a summary when a hosted model is chosen.
+Follow RSS feeds on your own server. HMNews groups related articles into topics, summarises
+the coverage and links each fact to its sources. You can open the original articles to see
+where accounts differ.
 
 ![The HMNews start page: topics with a summary, the number of sources and links to them.](docs/images/main.png)
 
-## What you get
+## Personalise your news
 
-- **Now**: the burning topics, then the newest, each with a summary, how many sources
-  carry it, and links to them.
-- **Only real articles**: a headline, a teaser or a paywalled page never counts. Each feed shows
-  how many of its items were readable.
-- **Topics across sources**: the same story from five sites is one topic. A topic heats up as more
-  independent sources pick it up; one site repeating itself does not.
-- **Rules**: follow a subject by words, by feed or by a sentence describing it. A rule can give
-  you your own RSS feed, raise an alert in HMC when a topic burns, or hide a subject.
-- **To other apps**: link a kind of topic (event, regulation, deal) to an app on Follow, and HMC
-  copies new topics there; **Share** on a topic sends one by hand.
-- **RSS out**: the summaries as a feed for any reader on the home network.
-- **Dashboard**: burning topics with their heat over two days, the reading queue, model time, and
-  each feed's health; also a feed for a Home Assistant tile.
-- **Phone**: Now, topics and rules open in the HM phone app, and the last 30 days work without a
-  connection.
-- English, German and Russian.
+- Browse **Now** by publication time or by the number and timing of independent sources.
+- Follow a subject by keyword, feed or description. Hide unwanted topics or create a personal RSS feed.
+- Send a topic to another app with **Share** or set up automatic routing in **Follow**.
+- Check **Dashboard** to find feeds with unreadable articles and monitor processing times.
 
 ## Install
 
-HMNews runs under HMC, a control panel for a small home server that installs, updates and backs up
-apps like this one. Get HMC first: <https://github.com/labmk/HMC>.
-
-1. In HMC open the **App Store**.
-2. Choose **HMNews**.
-3. Press **Install**.
-
-Then an admin adds feeds (a feed URL, a site URL, or an OPML file) on **Follow**. Settings are in
-HMC under the app's settings. Choose the models in HMC's **Models** section.
+In the [HMC](https://github.com/labmk/HMC) **App Store**, select **HMNews** and press **Install**.
+An administrator can add a feed or import an OPML file in **Follow**. Choose a local grouping
+model and a summary model in HMC’s **Models** settings. Without grouping, **Now** lists
+individual stories. Without summaries, you can still read headlines and follow source links.
 
 ## Limits
 

@@ -1,34 +1,18 @@
 # Using HMNews
 
-HMNews runs under HMC, the control panel of the household's server. Words used below:
+## Read the latest news
 
-- **Topic**: one story, made of the articles about it from different feeds.
-- **Heat**: how much attention a topic gets. More independent sources, and sooner, make it hotter.
-- **Burning**: a topic that is hot enough and has at least three sources.
-- **Feed**: a news site's RSS address, which HMNews reads.
-- **Thread**: your own tab of the news, chosen by words and feeds.
-- **Rule**: a standing choice to follow a subject or hide it.
-- **Admin**: a person HMC gives the admin level for this app. Admins add feeds.
+Open **News › Now**. Each topic groups articles about one story. Tap a headline to read the
+original article and mark the topic as read. Select **More** for older stories.
 
-## Find your way
+Use the options button to sort by time or **Heat**, filter unread topics or view **Muted topics**.
+Your browser remembers the sort order. On a phone, search and tools are at the bottom right.
 
-HMNews has two sections: **News** for reading and **Follow** for what you set up. On a phone they stand at the
-bottom left, search at the bottom right and the tools above it. HMC's mark at the top left leads home; under the
-app's name stands where you are and how much is new.
+## Compare coverage
 
-## Read the news
-
-Open HMNews. **Now** shows the burning topics first, hottest on top, then every other topic by its
-latest article. **More** at the end shows older ones. Each shows its summary, the number of sources
-and the source links. Tap the headline to open the article itself; the topic then counts as read. Tap the
-number of sources to open the topic: every article, how close each is to it, and the summary's facts with
-the articles they came from. On a wide window the topic opens beside the list; Esc closes it.
-
-The options button orders Now by heat or by time and can show unread topics only. HMNews remembers the choice in
-this browser. **Muted topics** there lists what your rules hide.
-
-When no model is set for grouping, Now lists single stories by time instead. When no model is set
-for summaries, a topic shows its headlines and sources, and says why.
+Tap the source count to see the articles behind a topic. Follow the links beside each fact
+in the summary to check its source. On wide screens, the topic opens beside the list.
+Press Esc to close it.
 
 ### Search
 
@@ -50,7 +34,7 @@ its own.
 
 ## Follow or hide a subject
 
-Open a topic and press **Follow** for a thread or **Mute** for a rule that hides it. Both open a form filled in
+Open a topic and choose **Follow** to create a personal news tab (a thread), or **Mute** to hide matching topics. Both open a form filled in
 from the topic; nothing is kept before you save.
 
 **Follow** lists your threads, your rules and, for admins, the feeds. The plus there adds one. A rule has:
@@ -98,7 +82,7 @@ connection. **Follow** in the phone app makes, changes and removes threads and r
 ## Send topics to other apps
 
 A summarised topic has a kind: a release, an event, a regulation, a deal or other. On **Follow**,
-under **Send to apps**, an admin links a kind to the app it belongs in (events to HMBI, regulations
+under **Send to apps**, an admin links a kind to the app it belongs in (events to HMbi, regulations
 to HMFin, deals to HMTrip are suggested). The link starts nothing by itself: HMC copies new topics
 of that kind only after someone makes the rule Live there. Next to each link stands its state:
 Trying, Live, Stopped, or Waiting for HMC. Members see the links and cannot change them.
@@ -120,18 +104,28 @@ without what your rules mute. Each of your threads with news has a card of its o
 Copy the digest feed address, or a rule's or a thread's feed address, into any RSS reader at home. These feeds
 work on the home network only.
 
-## Add and look after feeds (admins)
+## Add or import feeds as an administrator
 
-On **Follow**, press the plus and **Add a feed**: paste a feed URL or a site URL (its feed is found for you).
-**Import and export** beside it reads and writes an OPML file.
-The feed is read once at once, so you see straight away how many items it offered and how many
-were readable. Tap a feed to set its section and weight (0 to 3) and to see its last fetch,
-its counts, and why the last unreadable item failed (blocked, paywall, too short, not a web page).
+1. Open **Follow**, press the plus button and choose **Add a feed**.
+2. Paste an RSS address or a website address. HMNews looks for the site’s feed automatically.
+3. Check the result. HMNews checks the feed immediately and reports how many articles it could read.
 
-## Dashboard
+Use **Import and export** for OPML files. Select a feed to change its section or weight (0 to 3).
 
-In the tools: burning topics with their heat line over 48 hours, the reading queue, model time per article and
-per summary, and each feed's readable rate.
+## Understand topic ranking
+
+**Heat** increases when independent sources cover the same story close together. A topic
+needs at least three sources and enough heat to qualify as **Burning**. By default, **Now**
+shows those topics first, then sorts the remaining stories by their latest article.
+
+## Troubleshoot missing stories or summaries
+
+- **No articles from a feed**. Select the feed in **Follow**. Check the last fetch and the reason
+  for rejection, such as a paywall, blocked page or article below the minimum length.
+- **Stories appear separately**. Check that HMC has a local grouping model configured.
+- **Only headlines and links appear**. Check the summary model in HMC.
+- **Updates are slow**. Open **Dashboard** in Tools to check the queue, processing times,
+  each feed’s readable article rate and topic activity over the last 48 hours.
 
 ## Settings (in HMC)
 
