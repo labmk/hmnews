@@ -35,10 +35,13 @@ def _words(key: str) -> dict:
     return {lang: t[key] for lang, t in i18n.tables().items() if key in t}
 
 
+def _input(key: str, type_: str, text: str) -> dict:
+    labels = _words(text)
+    return {"key": key, "type": type_, "label": labels["en"], "labels": labels}
+
+
 def _rule_entity() -> dict:
-    # a form's label is one string (spec.md §13), so it is in English
-    form = [{"key": k, "type": t, "label": _words(f"rules.{k}")["en"]}
-            for k, t in RULE_FORM.items()]
+    form = [_input(key, type_, f"rules.{key}") for key, type_ in RULE_FORM.items()]
     fields = [{"key": "name", "type": "text", "role": "title", "label": _words("rules.name")},
               *({"key": k, "type": "bool" if t == "bool" else "text", "label": _words(f"rules.{k}")}
                 for k, t in RULE_FORM.items() if k != "name"),
@@ -52,8 +55,11 @@ def _rule_entity() -> dict:
 
 
 def _thread_entity() -> dict:
-    form = [{"key": k, "type": t, "label": _words("threads.window" if k == "days" else f"rules.{k}")["en"],
-             **({"choices": [str(d) for d in threads.DAYS]} if t == "enum" else {})} for k, t in THREAD_FORM.items()]
+    window = {**_input("days", "enum", "threads.window"),
+              "choices": [str(days) for days in threads.DAYS],
+              "choices_texts": {str(days): _words(f"threads.days_{days}") for days in threads.DAYS}}
+    form = [window if key == "days" else _input(key, type_, f"rules.{key}")
+            for key, type_ in THREAD_FORM.items()]
     return {"kind": "thread", "title": _words("threads.title"), "icon": "tag",
             "list": {"path": THREAD_ITEMS, "page": "cursor"}, "detail": {"path": THREAD_ITEMS + "/{id}"}, "fields": [
                 {"key": "name", "type": "text", "role": "title", "label": _words("rules.name")},

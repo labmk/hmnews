@@ -1,5 +1,9 @@
 # Changes
 
+## Native forms (0.18.8)
+
+- Show rule and thread fields and lookback choices in the household language.
+
 ## Documentation (0.18.7)
 
 - Explain how stories become topics and move feed, read state and client route details to the developer guide.

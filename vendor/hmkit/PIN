@@ -11,3 +11,6 @@ hm-bar.js, hm-bar.css, bars.js, bars.css and icons.json in hmnews/static/, and h
 primitives.css from hmkit design/ (hmkit 7.54.1; design-check tracks them).
 mock-hmc supplies App state for the CI gate; its keys and app key are MOCK ONLY.
 hmnews/hmai.py is newer than the rest: tools/hmai.py of hmkit 7.46.1 @ 8b57a69 (contract 2.31, it waits when HMC is busy).
+
+Views spec, hm-views.schema.json and hmcontract.py: hmkit 7.62.3 @
+2b51e47193d5a39573ca63ce3e105c942bba6c4d (contract 2.36 localized action inputs).
