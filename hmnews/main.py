@@ -36,7 +36,7 @@ from .fetch import Fetcher
 from .worker import user_agent
 
 VERSION = web.VERSION   # one reader of the file (web.py), so About and the contract state the same number
-CONTRACT = "2.30"
+CONTRACT = "2.36"
 
 
 REGRANT = "hm_regrant"

@@ -17,7 +17,8 @@ python3 -m pytest -q
 - The image carries one file of the kit, `vendor/hmkit/tools/hmcontract.py`, which `hmnews/routing.py`
   loads by path; `.dockerignore` therefore lets `vendor/` into the build context.
 - Translations: one JSON per language in `hmnews/i18n/`; `en.json` is the key list. German says
-  du; de and ru are machine-written.
+  du; de and ru are machine-written. Native rule and thread forms use the same labels and lookback
+  choices as the web forms. Requests send the lookback duration as a number of days in every language.
 
 ## CI
 

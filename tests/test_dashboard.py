@@ -60,6 +60,24 @@ def test_views_validate_and_list_newest_first(client):
     assert len(got) == 2   # muted for anna, as on Now
 
 
+def test_native_rule_and_thread_forms_use_household_translations(client):
+    views = client.get("/api/hm/views", headers=auth("anna")).json()
+    forms = {(entity["kind"], action["id"]): {field["key"]: field for field in action["form"]}
+             for entity in views["entities"] for action in entity.get("actions", []) if "form" in action}
+    assert set(forms) == {("rule", "new"), ("rule", "edit"), ("thread", "new"), ("thread", "edit")}
+    for inputs in forms.values():
+        for field in inputs.values():
+            assert field["label"] == field["labels"]["en"]
+            assert set(field["labels"]) == {"en", "de", "ru"}
+
+    days = forms["thread", "new"]["days"]
+    assert days["choices"] == ["1", "3", "7", "30"]
+    assert set(days["choices_texts"]) == set(days["choices"])
+    assert days["choices_texts"]["7"] == {
+        "en": "last 7 days", "de": "letzte 7 Tage", "ru": "последние 7 дней",
+    }
+
+
 def test_articles_page_a_topics_sources_and_nothing_else(client):
     from hmcontract import views_errors
     hold(BURN)

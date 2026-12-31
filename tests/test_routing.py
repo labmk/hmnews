@@ -204,7 +204,7 @@ def test_the_menu_links_to_threads(client):
 
 def test_the_document_declares_the_routes(client):
     doc = client.get("/.well-known/hm-app.json").json()
-    assert doc["contract"] == "2.30" and doc["entities"] == ["topic", "digest", "article", "rule", "thread"]
+    assert doc["contract"] == "2.36" and doc["entities"] == ["topic", "digest", "article", "rule", "thread"]
     assert (doc["events"], doc["classify"], doc["file"], doc["kinds"]) == (
         "api/hm/events", "api/hm/classify", "api/hm/file", "api/hm/kinds")
     assert doc["profile"] == ["birth_date"]
